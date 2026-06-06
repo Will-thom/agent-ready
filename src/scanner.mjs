@@ -501,19 +501,19 @@ async function detectCi(root) {
     .filter((entry) => entry.isFile() && /\.(ya?ml)$/.test(entry.name))
     .map((entry) => `.github/workflows/${entry.name}`)
     .sort();
-  const gitlabCi = [];
-  for (const file of [".gitlab-ci.yml", ".gitlab-ci.yaml"]) {
-    if (await pathExists(path.join(root, file))) gitlabCi.push(file);
-  }
-  const circleCi = [];
-  for (const file of [".circleci/config.yml", ".circleci/config.yaml"]) {
-    if (await pathExists(path.join(root, file))) circleCi.push(file);
-  }
   return {
     githubActions: workflows,
-    gitlabCi,
-    circleCi,
+    gitlabCi: await detectExistingFiles(root, [".gitlab-ci.yml", ".gitlab-ci.yaml"]),
+    circleCi: await detectExistingFiles(root, [".circleci/config.yml", ".circleci/config.yaml"]),
   };
+}
+
+async function detectExistingFiles(root, candidates) {
+  const results = [];
+  for (const candidate of candidates) {
+    if (await pathExists(path.join(root, candidate))) results.push(candidate);
+  }
+  return results;
 }
 
 function parseTomlValue(text, key) {

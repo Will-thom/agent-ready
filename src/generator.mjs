@@ -424,6 +424,15 @@ function commandLines(commands) {
     .join("\n");
 }
 
+function formatCi(ci) {
+  const files = [
+    ...(ci?.githubActions || []),
+    ...(ci?.gitlabCi || []),
+    ...(ci?.circleCi || []),
+  ];
+  return files.length ? files.join(", ") : "No CI workflows detected";
+}
+
 function verificationChecklist(profile) {
   const ordered = ["test", "lint", "build", "format"];
   const lines = ordered
